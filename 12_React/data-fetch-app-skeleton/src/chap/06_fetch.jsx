@@ -40,11 +40,33 @@ function UserList() {
                 console.log(json)로 확인한 뒤 setUsers(json)
     */
 
+    // [] 빈배열 why? 최초 1회 컴포넌트 마운트 시점에만 동작하게 하기 위해
+    useEffect(() => {
+        async function loadUsers() {
+            // fetch("api url") : api 를 비동기 방식으로 요청
+            // 해당 리턴값은 promise 객체가 된다.
+            const res = await fetch("https://jsonplaceholder.typicode.com/users");
+            // 문자열 json 을 진짜 json 으로 변경
+            const json = await res.json();
+
+            console.log('json' , json);
+            // 관리하는 상태값인 users 에 json 집어넣기(setter)
+            setUsers(json);
+        }
+        loadUsers();
+    }, []);
+
     if (users.length === 0) return <h3>불러오는 중...</h3>;
 
     return (
         <div>
-            {/* TODO 2: users.map으로 <UserCard key={...} user={...}/>를 출력하자. */}
+            {
+            /* TODO 2: users.map으로 <UserCard key={...} user={...}/>를 출력하자.
+               UserList 컴포넌트는 api 호출 후, 1명의 유저 정보를 렌더링하는
+               자식 컴포넌트에게 api 정보를 주는 역할
+            */
+            }
+            {users.map( user => <UserCard key={user.id} user={user}/> )}
         </div>
     );
 }

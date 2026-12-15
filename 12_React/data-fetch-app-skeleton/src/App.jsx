@@ -1,7 +1,4 @@
-/*
-    React 마지막 파트: props · state · event · 반복 렌더링 · useEffect · 비동기 요청
-    라우터와 메뉴는 미리 만들어 두었다. 수업에서는 src/chap 파일만 작성한다.
-*/
+
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Layout from './layouts/Layout';
 import Main from './pages/Main';
@@ -14,6 +11,9 @@ import Iteration from './chap/04_iteration';
 import Effect from './chap/05_useEffect';
 import Fetch from './chap/06_fetch';
 import Pokemon from './chap/07_pokemon';
+
+// 명화 도감 추가
+import Artwork from './chap/07-1_art_muse';
 
 function App() {
     return (
@@ -28,6 +28,10 @@ function App() {
                     <Route path="effect" element={<Effect/>}/>
                     <Route path="fetch" element={<Fetch/>}/>
                     <Route path="pokemon" element={<Pokemon/>}/>
+
+                    {/* 명화 도감 경로 추가 */}
+                    <Route path="artwork" element={<Artwork/>}/>
+
                 </Route>
                 <Route path="*" element={<Error404/>}/>
             </Routes>

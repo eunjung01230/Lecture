@@ -1,0 +1,10 @@
+11.30 타입스크립트 
+
+자바스크립트의 단점 / 자바+단점보완 → 타임스크립트
+자바스크립트는 싱글코드+ 동적타입 → 타임스크립트는 정적타입을 추가
+
+TS 번역 설정을 위한 터미널 설정 
+npm install -D typescript @types/node
+npx tsc --init
+
+실행하고 싶으면 : npx tsx + 위치 (.\01_type\01_basic-type.ts) // = npx tsx .\01_type\01_basic-type.ts

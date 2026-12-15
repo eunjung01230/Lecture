@@ -1,0 +1,8 @@
+node_modules
+.next
+out
+*.tsbuildinfo
+next-env.d.ts
+
+# 수업용 .env 는 공유하고, 개인 비밀 값(.env.local 등)은 올리지 않는다.
+.env*.local

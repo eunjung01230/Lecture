@@ -1,3 +1,4 @@
+
 import { NavLink } from 'react-router-dom';
 import styles from './Navbar.module.css';
 
@@ -18,6 +19,9 @@ function Navbar() {
             <NavLink to="/effect" style={activeStyle}>05. useEffect</NavLink>
             <NavLink to="/fetch" style={activeStyle}>06. 데이터 요청</NavLink>
             <NavLink to="/pokemon" style={activeStyle}>07. 포켓몬 도감</NavLink>
+
+            {/* 명화 도감 추가 */}
+            <NavLink to="/artwork" style={activeStyle}>08. 명화 도감</NavLink>
         </nav>
     );
 }

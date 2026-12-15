@@ -16,6 +16,7 @@
 import { useEffect, useState } from 'react';
 
 function PokemonCard({pokemon}) {
+    console.log(pokemon);
     return (
         <div>
             <h2>{pokemon.name}</h2>
@@ -23,7 +24,7 @@ function PokemonCard({pokemon}) {
             <p>키: {pokemon.height / 10}m / 몸무게: {pokemon.weight / 10}kg</p>
             <p>
                 {/* TODO 3: pokemon.types.map으로 타입 이름(t.type.name)을 <span>으로 출력하자. (key는 타입 이름) */}
-                타입:
+                타입: {pokemon.types.map(t => <span key={t.type.name}>{t.type.name}</span>)}
             </p>
         </div>
     );
@@ -42,13 +43,27 @@ export default function Pokemon() {
                 정리 함수에서 ignore = true; 로 바꿔 이전 요청의 결과를 무시한다.
     */
 
+    // 요구사항. 이전, 다음 버튼을 누를 때마다 해당 ID 를 가진
+    // 포켓몬 API 를 호출한다. => id 가 변경될 때마다 API 를
+    // 새롭게 호출해야 한다. => 의존성 배열에 id 를 집어넣는다.
+    // async - await 는 짝꿍 무조건 
+    useEffect(() => {
+        async function loadPokemon() {
+            const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${id}`);
+            const json = await res.json();
+            // pokemon 에 api 호출 결과 집어넣기
+            setPokemon(json);
+        }
+        loadPokemon();
+    }, [id])            
+
     return (
         <>
             <h1>포켓몬 도감</h1>
             {/* TODO 2: 클릭하면 id를 1 감소 / 1 증가시키자. (prev 사용) */}
-            <button disabled={id === 1}>이전</button>
+            <button onClick={() => setId(prev => prev - 1)} disabled={id === 1}>이전</button>
             <span> No.{id} </span>
-            <button>다음</button>
+            <button onClick={() => setId(prev => prev + 1)}>다음</button>
 
             {/* 아직 응답이 오지 않았거나, 이전 번호의 데이터라면 로딩 문구를 보여준다. */}
             {pokemon?.id === id ? <PokemonCard pokemon={pokemon}/> : <h3>불러오는 중...</h3>}
