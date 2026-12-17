@@ -1,0 +1,4 @@
+key  - value :  json의 형태 제일 중요함 
+자동으로 들어갈려면 무조건 같아야함 
+
+@Controller => @RestController
