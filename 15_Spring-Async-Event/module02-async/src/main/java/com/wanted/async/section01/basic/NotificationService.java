@@ -23,12 +23,20 @@ public class NotificationService {
     }
 
     // TODO 2. 다른 스레드에서 실행한다.
+    // @Async 어노테이션은
+    // 동기 방식의 메서드 흐름이 아닌
+    // 비동기 방식의 메서드 흐름이다를 명시하는 어노테이션이다.
+    @Async
     public void sendAsync(String to) {
         sleep(2000);
         log.info("[알림] {} 에게 발송 완료", to);
     }
 
     // TODO 3. 다른 스레드에서 실행하고 결과를 CompletableFuture 로 돌려준다.
+    // 해당 send 메서드는 다른 쓰레드에서 실행되는 비동기 작업이다.
+    // 만약 메인 쓰레드에서 비동기 작업의 결과물을 return 받고 싶다면
+    // CompletableFuture<타입> 자료형을 사용하게 된다.
+    @Async
     public CompletableFuture<String> send(String channel, String to) {
         sleep(2000);
         log.info("[알림] {} 에게 {} 발송 완료", to, channel);
@@ -36,6 +44,7 @@ public class NotificationService {
     }
 
     // TODO 4. 다른 스레드에서 실행한다.
+    @Async
     public void sendWithError(String to) {
         sleep(500);
         throw new IllegalStateException(to + " 에게 알림 발송 실패");

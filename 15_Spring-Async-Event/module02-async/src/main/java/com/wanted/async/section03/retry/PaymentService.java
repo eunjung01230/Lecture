@@ -54,10 +54,23 @@ public class PaymentService {
      *   - 서버를 여러 대 띄우면 모든 서버에서 동시에 실행된다. 실무에서는 ShedLock 같은 도구로 한 서버만 실행하게 한다.
      *  */
     // TODO 3. 이전 실행이 끝나고 5초 뒤에 다시 실행한다.
+    @Scheduled(fixedDelay = 5000)
     @Transactional
     public void recheckRequestedPayments() {
         // TODO 4. 15초 넘게 REQUESTED 로 남은 결제를 찾는다. (paymentRepository.findByStatusAndRequestedAtBefore)
+        // 외부 셜제 시스템 지연으로 15초 넘게 요청만 되어 있는 결제 기록을 find
+        List<Payment> payments = paymentRepository.findByStatusAndRequestedAtBefore(
+                Payment.Status.REQUESTED, LocalDateTime.now().minusSeconds(15)
+        );
+
         // TODO 5. 결제마다 결제 시스템에 결과를 조회하고(paymentGateway.findResult), 결과대로 결제를 마무리한다.
         //         기록이 없으면(null) 요청이 도착하지 않은 것이므로 실패로 처리한다.
+        for(Payment payment : payments) {
+            Boolean approved = paymentGateway.findResult(payment.getPaymentId());
+            // 결제 시스템 기록이 없다. == 요청이 도착하지 않았다 == 돈이 빠져나가지 않았다 => 실패이다.
+            //payment.finish(approved);
+            payment.finish(Boolean.TRUE.equals(approved));
+            log.info("[결제 재확인] paymentId={}", payment.getPaymentId());
+        }
     }
 }

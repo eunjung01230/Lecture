@@ -18,8 +18,9 @@ public class PaymentController {
     @ResponseStatus(HttpStatus.ACCEPTED)
     public Payment pay(@RequestParam Long enrollmentId, @RequestParam int amount) {
         Payment payment = paymentService.start(enrollmentId, amount);
-        Long paymentId = payment.getPaymentId();
+        Long paymentId = payment.getPaymentId();        // 결제절차를 삽입
 
+        /* 재시도 정책이 적용 될 비동기 메서드*/
         paymentGateway.approve(paymentId, payment.getAmount())                 // 재시도는 이 안에서 일어난다.
                 .thenAccept(approved -> paymentService.finish(paymentId, approved))
                 .exceptionally(e -> {

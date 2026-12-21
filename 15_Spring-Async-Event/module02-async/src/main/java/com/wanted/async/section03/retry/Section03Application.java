@@ -9,6 +9,8 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 /* section03. 재시도와 스케줄링 (http/section03-retry.http) */
 @EnableAsync
 // TODO 1. @Retryable 과 @Scheduled 가 동작하도록 기능을 켠다.
+@EnableScheduling       // @Scheduled를 활성화
+@EnableResilientMethods // @Retryable를 활성화
 @SpringBootApplication
 public class Section03Application {
 

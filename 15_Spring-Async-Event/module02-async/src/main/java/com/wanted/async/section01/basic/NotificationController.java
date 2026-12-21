@@ -32,8 +32,14 @@ public class NotificationController {
     @PostMapping("/parallel")
     public String parallel(@RequestParam String to) {
         long start = System.currentTimeMillis();
+        // CompletableFuture : 비동기 작업의 결과물(return)
+        // 값이 필요할 때 작성할 수 있는 반환 타입
         CompletableFuture<String> email = notificationService.send("이메일", to);
         CompletableFuture<String> sms = notificationService.send("문자", to);
+        // email과 sms는 미래에 비동기 작업이 완료되면
+        // 비동기 작업의 결과가 들어오게 된다.
+        // join() : join 메서드는 비동기 작업의 결과물(return) 값이
+        // 들어올 때까지 대기한다.
         String result = email.join() + ", " + sms.join();   // join() : 결과가 나올 때까지 기다린다.
         return result + " : 응답까지 " + (System.currentTimeMillis() - start) + "ms";
     }

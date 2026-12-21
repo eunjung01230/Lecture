@@ -28,9 +28,11 @@ public class PaymentGateway {
     }
 
     // TODO 2. 결제 시스템 호출(3초)을 다른 스레드에서 실행한다.
+    @Async // 비동기로 외부서비스 호출
     public CompletableFuture<Boolean> approve(Long paymentId, int amount) {
         log.info("[결제 시스템] 승인 요청 - paymentId={}, amount={} (3초 소요)", paymentId, amount);
         try {
+            // 3초간의 지연을 의도적으로 발생 시킴
             Thread.sleep(3000);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();

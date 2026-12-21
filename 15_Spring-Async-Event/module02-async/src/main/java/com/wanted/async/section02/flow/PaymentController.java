@@ -31,7 +31,16 @@ public class PaymentController {
     public Payment pay(@RequestParam Long enrollmentId, @RequestParam int amount) {
         Payment payment = paymentService.start(enrollmentId, amount);           // 1. 결제 시작됨 (커밋까지 끝남)
 
+        // 위 코드는 외부 결제 시스템을 호출하기 전
+        // 우리 서비스 내부에 결제 이력을 DB에 Insert 한다.
+
         // TODO 3. 결제 시스템을 호출하고(paymentGateway.approve), 응답이 오면 결과를 반영한다.(paymentService.finish)
+        paymentGateway.approve(payment.getPaymentId(), payment.getAmount())
+                // approve() 함수는 비동기 함수로서 작업 결과를 boolean 타입으로 return
+                // thenAccet() 함수는 비동기 작업이 끝난 후 적용할 것들을 작성하게 된다.
+                // 현재 아래 코드는 비동기 작업 종료 후 전달 되는 turn/false 값을 통해
+                // 결제 이력을 update 하는 용도로 사용할 것이다.
+                .thenAccept(approved -> paymentService.finish(payment.getPaymentId(), approved)); //approve() 비동기 작업의 결과가 도착하면 반영하는 메서드
 
         return payment;                                                          // 4. 기다리지 않고 바로 응답
     }

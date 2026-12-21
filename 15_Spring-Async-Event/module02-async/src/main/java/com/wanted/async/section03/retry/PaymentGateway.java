@@ -60,6 +60,12 @@ public class PaymentGateway {
      *  */
     @Async
     // TODO 2. 응답 시간 초과(GatewayTimeoutException)일 때만 최대 3번 재시도한다. 간격은 0.5초에서 시작해 2배씩 늘린다.
+    // @Retryable 어노테이션은 해당 approve 메서드가 예외를 던지면
+    // 다시 시도할 수 있게 해주는 어노테이션이다.
+    // GatewayTimeoutException : 외부 시스템 응답 지연 에러
+    // GatewayTimeoutException 에러가 발생하면 최대 3번 재시도, 3번 재시도를 할 때 0.5초 뒤에 재시돌르 할 것이며
+    // 1회 재시도 후 2배 지연 간격으로 시도 할 것이다.
+    @Retryable(includes = GatewayTimeoutException.class, maxRetries = 3, delay = 500, multiplier = 2)
     public CompletableFuture<Boolean> approve(Long paymentId, int amount) {
         log.info("[결제 시스템] 승인 요청 - paymentId={}", paymentId);
         sleep(1000);
