@@ -10,7 +10,7 @@ import org.springframework.context.annotation.Configuration;
 import java.time.Duration;
 
 /* comment.
- *   @EnableCaching : @Cacheable, @CachePut, @CacheEvict 를 동작하게 한다.
+ *   @EnableCaching : @Cacheable, @CachePut, @CacheEvict 를 동작하게 한다. 3가지 어노테이션을 활성화함
  *   - 캐시 저장소(CacheManager)는 스프링 부트가 클래스패스를 보고 고른다.
  *     Caffeine 이 있으면 CaffeineCacheManager (아래 Caffeine 빈으로 만료 시간, 최대 개수 설정)
  *     없으면 ConcurrentMapCacheManager (HashMap 같은 저장소, 만료 기능이 없다.)
@@ -27,14 +27,15 @@ import java.time.Duration;
 @Slf4j
 @Configuration
 // TODO 1. 캐시 어노테이션이 동작하도록 기능을 켠다.
+@EnableCaching
 public class CacheConfig {
 
     @Bean
     public Caffeine<Object, Object> caffeine() {
         return Caffeine.newBuilder()
                 .maximumSize(100)                           // 최대 100개. 넘으면 오래 안 쓴 것부터 지운다. (cause=SIZE)
-                .expireAfterWrite(Duration.ofSeconds(10))   // TTL : 저장하고 10초가 지나면 만료 (cause=EXPIRED)
-                /* Caffeine 은 만료된 값을 다음에 캐시를 사용할 때 정리한다.
+                .expireAfterWrite(Duration.ofSeconds(30))   // TTL : 저장하고 10초가 지나면 만료 (cause=EXPIRED)
+                /* Caffeine 은 만료된 값을 다음에 캐시를 사용할 때 정리한다. 라이브러리
                  * scheduler 를 넣으면 만료 시간이 되는 순간 바로 지우므로 콘솔에서 10초를 확인할 수 있다. */
                 .scheduler(Scheduler.systemScheduler())
                 /* 캐시에서 값이 지워질 때마다 실행된다. cause 로 지워진 이유를 알 수 있다.

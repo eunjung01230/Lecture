@@ -23,11 +23,13 @@ public class CourseController {
 
     private final CourseService courseService;
 
+    // 수강 가능한 코스 전체 조회 API
     @GetMapping
     public List<CourseDTO> availableCourses() {
         return measure("수강 가능 강좌 목록", courseService::findAvailableCourses);
     }
 
+    // 코스 상세 조회 API
     @GetMapping("/{courseId}")
     public CourseDTO course(@PathVariable Long courseId) {
         return measure("강좌 " + courseId, () -> courseService.findCourse(courseId));
