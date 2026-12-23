@@ -23,6 +23,9 @@ public class MetricsAspect {
     private final MeterRegistry meterRegistry;
 
     // TODO 3. com.wanted.lms 아래 모든 *Service 클래스의 메서드를 감싼다. (@Around, within) -> lms.command{domain, command}
+    // 해당 메서드는  Service 로 끝나는 클래스 내부 모든 메서드
+    // 앞뒤에 동작하는 AOP.
+    @Around("within(com.wanted.lms..*Service)")
     public Object command(ProceedingJoinPoint joinPoint) throws Throwable {
         String domain = StringUtils.unqualify(joinPoint.getSignature().getDeclaringType().getPackageName());  // com.wanted.lms.payment -> payment
         return record(joinPoint, "lms.command", "domain", domain, "command", joinPoint.getSignature().getName());
@@ -30,6 +33,7 @@ public class MetricsAspect {
 
     // TODO 5. @ExternalSystem 을 붙인 메서드를 감싼다. (@Around, @annotation : 붙은 어노테이션은 externalSystem 파라미터로 받는다.)
     //         -> lms.external{system}
+    @Around("@annotation(externalSystem)")
     public Object external(ProceedingJoinPoint joinPoint, ExternalSystem externalSystem) throws Throwable {
         return record(joinPoint, "lms.external", "system", externalSystem.value());
     }
@@ -38,6 +42,19 @@ public class MetricsAspect {
     private Object record(ProceedingJoinPoint joinPoint, String name, String... tags) throws Throwable {
         // TODO 4. 걸린 시간을 Timer(name, tags)에 남긴다. 예외가 나면 exception 태그에 예외 이름(getSimpleName), 아니면 none
         //         (Timer.start -> proceed -> finally 에서 stop. 예외는 다시 던진다.)
-        return joinPoint.proceed();
+        Timer.Sample sample = Timer.start(meterRegistry);
+        String exception = "none";
+
+        try {
+            // AOP 타겟 메서드 실행
+            return joinPoint.proceed();
+        } catch (Throwable e) {
+            // 예외 발생 시 exception 이름 꺼내기
+            exception = e.getClass().getSimpleName();
+            throw  e;
+        } finally {
+            // 타이머 메트릭 종료
+            sample.stop(Timer.builder(name).tags(tags).tags("exception", exception).register(meterRegistry));
+        }
     }
 }

@@ -21,6 +21,7 @@ repositories {
 dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-actuator'
     // TODO 1. 서버 상태(health), 메트릭(메모리, CPU, 요청 수), 로그 레벨을 HTTP 로 보여 주는 Actuator 를 더한다.
     //         (org.springframework.boot:spring-boot-starter-actuator) 더한 뒤 Gradle 을 다시 불러온다.
     compileOnly 'org.projectlombok:lombok'

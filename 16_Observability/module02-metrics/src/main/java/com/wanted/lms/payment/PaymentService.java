@@ -41,5 +41,7 @@ public class PaymentService {
         log.info("[결제] {} - paymentId={}", approved ? "결제 완료됨" : "결제 실패됨", paymentId);
         // TODO 7. 결제 결과를 센다. 결과의 의미(완료 / 실패)는 도메인만 안다. 그래서 AOP 가 아니라 여기서 직접 센다.
         //         (Counter lms.payment.results, 태그 result : completed / failed)
+        meterRegistry.counter("lms.payment.results", "result", approved ? "completed" : "failed")
+                .increment();
     }
 }

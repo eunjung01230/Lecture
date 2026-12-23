@@ -24,11 +24,23 @@ public class ApiExceptionHandler {
 
     @ExceptionHandler
     public ProblemDetail handle(RuntimeException e, HandlerMethod handler) {
-        // TODO 8. 예외를 알맞은 상태 코드로 바꾼다. (아래 줄을 switch 로 바꾼다.)
-        //         정원 초과 IllegalStateException -> 409, 없는 강좌·수강·결제 NoSuchElementException -> 404, 나머지 -> 500
-        HttpStatus status = HttpStatus.INTERNAL_SERVER_ERROR;
+//        // TODO 8. 예외를 알맞은 상태 코드로 바꾼다. (아래 줄을 switch 로 바꾼다.)
+//        //         정원 초과 IllegalStateException -> 409, 없는 강좌·수강·결제 NoSuchElementException -> 404, 나머지 -> 500
+//        HttpStatus status = HttpStatus.INTERNAL_SERVER_ERROR;
+//        String domain = StringUtils.unqualify(handler.getBeanType().getPackageName());
+//        // TODO 9. 오류를 도메인별로 센다. (Counter lms.api.errors, 태그 domain, status, exception)
+//        return ProblemDetail.forStatusAndDetail(status, e.getMessage());
+
+        // TODO 8. [같이 작성] 예외 -> 409 / 404 / 500 - 아래 switch 전체
+        HttpStatus status = switch (e) {
+            case IllegalStateException rejected -> HttpStatus.CONFLICT;     // 정책이 막았다. (정원 확인)
+            case NoSuchElementException notFound -> HttpStatus.NOT_FOUND;   // 없는 강좌, 수강, 결제
+            default -> HttpStatus.INTERNAL_SERVER_ERROR;                    // 진짜 서버 오류 (예 : @Async 큐가 가득 찼다.)
+        };
         String domain = StringUtils.unqualify(handler.getBeanType().getPackageName());
-        // TODO 9. 오류를 도메인별로 센다. (Counter lms.api.errors, 태그 domain, status, exception)
+        // TODO 9. [같이 작성] 오류 Counter - 아래 meterRegistry.counter 2줄
+        meterRegistry.counter("lms.api.errors",
+                "domain", domain, "status", String.valueOf(status.value()), "exception", e.getClass().getSimpleName()).increment();
         return ProblemDetail.forStatusAndDetail(status, e.getMessage());
     }
 }

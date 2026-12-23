@@ -29,6 +29,8 @@ public class PaymentGateway {
 
     @Async
     // TODO 6. 외부 시스템(결제 시스템)을 부르는 메서드다. 호출 시간을 잰다. (@ExternalSystem, 이름 payment-gateway)
+    // 직접 커스텀한 어노테이션
+    @ExternalSystem("patment-gateway")
     public CompletableFuture<Boolean> approve(Long paymentId, int amount) {
         boolean approved = !failMode;  // 요청을 받은 순간 승인 여부가 정해진다. (3초 안에 거절 모드를 꺼도 이 결제는 거절된다.)
         log.info("[결제 시스템] 승인 요청 - paymentId={}, amount={} (3초 소요)", paymentId, amount);
