@@ -32,7 +32,7 @@ management:
     web:
       exposure:
         # 웹으로는 기본으로 health 만 열려 있다. 보여 줄 것만 연다. (heapdump, shutdown 처럼 위험한 것은 열지 않는다.)
-        include: health, metrics, loggers   # TODO 2. prometheus 엔드포인트도 연다.
+        include: health, metrics, loggers, prometheus   # TODO 2. prometheus 엔드포인트도 연다.
   endpoint:
     health:
       # 사내망에만 여는 관리 포트라서 세부 정보(DB, 결제 시스템, 디스크)를 보여 준다. 밖에 열린 포트라면 기본값(never)으로 둔다.
