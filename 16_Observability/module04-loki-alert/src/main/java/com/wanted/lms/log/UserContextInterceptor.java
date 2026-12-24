@@ -36,6 +36,10 @@ public class UserContextInterceptor implements HandlerInterceptor, WebMvcConfigu
         // TODO 7. MDC 에 식별자 두 개를 넣는다.
         //         requestId : 요청마다 새 UUID (UUID.randomUUID). 응답 헤더 X-Request-Id 에도 넣는다.
         //         userId    : currentUserId(request) - 누구인지는 인증이 정한다. (아래 메서드)
+        String requestId = UUID.randomUUID().toString();
+        MDC.put("requestId", requestId);
+        response.setHeader("X-Request-Id", requestId);  // 프론트는 받기만 한다. 오류 화면에 보여 주면 CS 문의 때 이 값으로 로그를 찾는다.
+        MDC.put("userId", currentUserId(request));
         return true;
     }
 
@@ -53,6 +57,8 @@ public class UserContextInterceptor implements HandlerInterceptor, WebMvcConfigu
     public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) {
         // [로그 설계 ② key] 빼지 않으면 이 스레드가 다음에 하는 일의 로그에 앞 요청의 requestId, userId 가 남는다. (남의 행동으로 기록된다.)
         // TODO 8. 요청이 끝나면 MDC 에서 requestId, userId 를 뺀다. (요청 스레드는 다음 요청에 다시 쓰인다.)
+        MDC.remove("requestId");
+        MDC.remove("userId");
     }
 
     /* MDC 는 스레드마다 따로라서 @Async 스레드로 넘어가면 비어 있다. 작업을 넘길 때 함께 복사한다.
@@ -62,6 +68,18 @@ public class UserContextInterceptor implements HandlerInterceptor, WebMvcConfigu
     public TaskDecorator mdcTaskDecorator() {
         // TODO 10. 지금(요청) 스레드의 MDC 를 복사해 두었다가, @Async 스레드에서 작업 전에 넣고 끝나면 지운다.
         //          (MDC.getCopyOfContextMap, MDC.setContextMap, MDC.clear)
-        return task -> task;
+        return task -> {
+            Map<String, String> mdc = MDC.getCopyOfContextMap();
+            return () -> {
+                if (mdc != null) {
+                    MDC.setContextMap(mdc);
+                }
+                try {
+                    task.run();
+                } finally {
+                    MDC.clear();
+                }
+            };
+        };
     }
 }

@@ -39,6 +39,10 @@ public class ApiExceptionHandler {
         //   스택 트레이스는 한 줄에 7KB 쯤 된다. 5xx 에만 붙인다. (ERROR 가 600줄 넘게 쌓이면 Loki 조회 한도 4MB 를 넘는다. loki-config.yaml)
         // TODO 6. 진짜 서버 오류(5xx)만 ERROR 와 스택 트레이스를 남긴다. 정상적인 거절(4xx)은 메트릭으로 충분하다.
         //         (log.atError().setCause(e) : event = "서버 오류", domain)
+        if (status.is5xxServerError()) {
+            log.atError().setCause(e).addKeyValue("event", "서버 오류").addKeyValue("domain", domain)
+                    .log("[오류] {} - {}", domain, e.getMessage());
+        }
         return ProblemDetail.forStatusAndDetail(status, e.getMessage());
     }
 }

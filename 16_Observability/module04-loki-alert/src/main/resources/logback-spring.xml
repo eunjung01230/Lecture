@@ -38,6 +38,11 @@
           level 을 라벨로 둔 까닭 : 장애 때 가장 먼저 "ERROR 만" 본다. 값도 다섯 개(TRACE ~ ERROR)뿐이다.
         -->
         <!-- TODO 1. 라벨 : app = ${appName}, instance = localhost:${managementPort}, level = %level  (<labels>) -->
+        <label>
+            app = ${appName}
+            instance = localhost:${managementPort}
+            level = %level
+        </label>
         <structuredMetadata>off</structuredMetadata>
         <!--
           본문 : JSON 한 줄. 코드의 addKeyValue 가 그대로 필드가 된다. (noPrefix : 필드 이름 앞에 kvp_ 를 붙이지 않는다.)
@@ -51,6 +56,14 @@
             - 숫자 · ID 는 필드로 : | json | paymentId=2, | unwrap amount 처럼 바로 거르고 더한다. message 는 사람이 읽는 문장이다.
         -->
         <!-- TODO 2. 본문을 JSON 한 줄로 보낸다. (<message class="com.github.loki4j.logback.JsonLayout">, kvp 와 mdc 는 <noPrefix>true</noPrefix>) -->
+        <message class="com.github.loki4j.logback.JsonLayout">
+            <kvp>
+                <noPrefix>true</noPrefix>
+            </kvp>
+            <mdc>
+                <noPrefix>true</noPrefix>
+            </mdc>
+        </message>
     </appender>
 
     <!-- [로그 설계 ① 레벨] 어느 레벨부터 남길지는 application.yaml 의 logging.level 이 정한다. (root warn, com.wanted info)
@@ -58,5 +71,6 @@
     <root level="INFO">
         <appender-ref ref="CONSOLE"/>
         <!-- TODO 3. 모든 로그를 Loki 로도 보낸다. (appender-ref LOKI) -->
+        <appender-ref ref="LOKI"/>
     </root>
 </configuration>

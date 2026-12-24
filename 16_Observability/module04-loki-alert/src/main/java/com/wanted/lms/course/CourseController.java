@@ -29,6 +29,9 @@ public class CourseController {
         //   이 세 key 로 "수강생 × 강좌" 표와 강좌별 조회 -> 신청 전환율을 센다. (LMS 로그 대시보드 3줄)
         // TODO 9. 행동 로그 : 누가(userId, MDC) 어떤 강좌를 봤나. 추천 시스템의 학습 데이터가 된다.
         //         (log.atInfo().addKeyValue : event = "강좌 조회됨", courseId)
+        log.atInfo().addKeyValue("event", "강좌 조회됨").addKeyValue("courseId", courseId)
+                .log("[강좌] 강좌 조회됨 - courseId={}", courseId);
         return course;
     }
 }
+

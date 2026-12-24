@@ -1,1 +1,54 @@
-12.24 로그로 알림
+에러 -> 콘솔창 확인 -> 원인파악(로그읽기) -> 수정 
+
+메트릭을 시각적으로 확인 → Prometheus + Grafana : 어떤 문제가 얼마나 발생했는지 파악
+로그를 시각적으로 확인 → Loki + Grafana : 구체적으로 무슨 일이 발생했는지 파악
+
+- Prometheus → 메트릭 수집 및 저장
+- Loki → 로그 수집 및 저장
+- Grafana → 메트릭과 로그를 시각적으로 확인 
+
+Grafana에서 이상 징후 발견 → Prometheus 메트릭으로 문제 범위 확인 → Loki 로그로 원인 분석 → 코드 수정 → Grafana에서 정상화 확인
+= 로그 구조를 짜는게 제일 중요 
+
+문자열 형태의 로그는 안뇽과 안녕하세요를 단순 검색할 경우 둘 다 검색되므로 원하는 데이터를 정확하게 구분하고 분석하기 어려움.
+유의미한 데이터를 쉽게 추출하기 위해 json 형식으로 로그르 기록 / 키-벨류 형식으로 데이터를 구조화하여 저장
+
+로그는 주기적으로 싹 지워야함 수집->삭제->수집->삭제 반복 
+행동 데이터를 얻을 수 있음 추천 시스템의 기반이 되는 것 
+==========================================================
+// [module01] 서버 상태(health), 메트릭(메모리, CPU, 요청 수), 로그 레벨을 HTTP 로 보여 주는 엔드포인트
+implementation 'org.springframework.boot:spring-boot-starter-actuator'
+// [module02] AOP (@Aspect) - MetricsAspect
+implementation 'org.springframework.boot:spring-boot-starter-aspectj'
+// [module03] 메트릭을 Prometheus 형식으로 내보낸다. (/actuator/prometheus) 코드는 Micrometer 에만 의존하므로 바꿀 것이 없다.
+runtimeOnly 'io.micrometer:micrometer-registry-prometheus'
+// [module04] 로그를 Loki 로 보내는 Logback appender (logback-spring.xml)
+runtimeOnly 'com.github.loki4j:loki-logback-appender:2.1.1'
+
+성능상 따로 빼놓는것이 좋아서 AOP로 빼둠 
+
+Actuator → 서버 상태, 메트릭, 로그 레벨 등을 HTTP로 확인하기 위해 사용.
+AOP → 비즈니스 로직과 성능 측정 로직을 분리하여 코드 중복을 줄이고 유지보수성을 높이기 위해 사용.
+Prometheus Registry → Micrometer가 수집한 메트릭을 Prometheus가 읽을 수 있는 형식으로 제공하기 위해 사용.
+Loki Logback Appender → 애플리케이션에서 발생한 로그를 Loki로 전송하여 통합 관리하기 위해 사용
+
+*AOP를 따로 분리하는 이유(성능향상이 주 목적이 아님) 
+- 관심사 분리 및 코드 중복 제거
+- 코드 응집도 향상 및 결합도 감소 
+- 유지보수성 및 재사용성 향상
+- 프록시를 거치는 호출 단계가 추가되므로 미세한 성능 오버헤드가 발생할 수 있음.
+즉, AOP는 약간의 실행 비용을 감수하고 코드의 구조적 개선과 유지보수성을 확보하기 위해 사용함.
+==============================================
+TRACE < DEBUG < INFO < WARN < ERROR 
+
+TRACE: 프로그램의 실행 과정을 하나하나 상세하게 추적 = 시스템 자체가 주는 오류? 
+DEBUG: 개발자가 문제를 분석하기 위한 개발 및 버그 분석에 필요한 정보 = 개발 상에서 잡는 버그
+INFO: 정상적으로 동작하고 있다는 시스템 동작 및 주요 이벤트정보 
+WARN: 현재 동작은 가능하지만 지속되면 문제가 발생할 수 있으니 주의가 필요한 
+= 치명적 에러는 아니지만 누적시 위험 / 시스템 정책상 오류는 아님 하지만 계속 지켜봐 
+ERROR: 정상적으로 처리되야하는 특정 기능이나 요청 처리에 실패하여 조치가 필요한 상황
+=? 로직에는 시스템이 멈추지는 않지마 서버에서 치명적? 
++ 
+ERROR가 발생해도 서버 전체가 멈추는 것은 아님.
+TRACE는 시스템이 주는 오류가 아니라 가장 상세한 실행 기록임.
+로그 레벨을 INFO로 설정하면 INFO, WARN, ERROR만 출력되고 TRACE, DEBUG는 출력되지 않음.

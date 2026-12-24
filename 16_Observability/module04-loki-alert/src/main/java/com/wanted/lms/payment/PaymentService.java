@@ -49,7 +49,12 @@ public class PaymentService {
         //   결제 실패를 ERROR 로 남기면 결제사가 거절할 때마다 알람 ③ 이 울리고, 진짜 서버 오류가 그 사이에 묻힌다.
         // TODO 5. 결과를 JSON 필드로 남긴다. 완료는 INFO, 실패는 WARN (log.atLevel : event, paymentId, enrollmentId, courseId, amount)
         //         결제 실패는 우리 코드의 오류(ERROR)가 아니라 결제 시스템이 거절한 것이다.
-        log.info("[결제] {} - paymentId={}", approved ? "결제 완료됨" : "결제 실패됨", paymentId);
+//        log.info("[결제] {} - paymentId={}", approved ? "결제 완료됨" : "결제 실패됨", paymentId);
+        String event = approved ? "결제 완료됨" : "결제 실패됨";
+        log.atLevel(approved ? Level.INFO : Level.WARN).addKeyValue("event", event)
+                .addKeyValue("paymentId", paymentId).addKeyValue("enrollmentId", payment.getEnrollmentId())
+                .addKeyValue("courseId", enrollment.getCourseId()).addKeyValue("amount", payment.getAmount())
+                .log("[결제] {} - paymentId={}", event, paymentId);
         // [module02] Counter : 결제 결과의 의미(완료 / 실패)는 도메인만 안다. 그래서 AOP 가 아니라 여기서 직접 센다.
         meterRegistry.counter("lms.payment.results", "result", approved ? "completed" : "failed").increment();
     }
