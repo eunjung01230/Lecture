@@ -9,6 +9,8 @@
 -- - 실습을 처음부터 다시 하고 싶으면 이 스크립트를 다시 실행한다.
 -- =====================================================================
 
+use menudb;
+
 -- 1. 테이블 삭제
 DROP TABLE IF EXISTS arch_payment;
 DROP TABLE IF EXISTS arch_enrollment;

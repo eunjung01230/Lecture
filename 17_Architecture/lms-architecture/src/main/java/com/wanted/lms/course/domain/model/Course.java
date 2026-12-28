@@ -30,6 +30,10 @@ public class Course {
     /* [보드 5단계] 정책 '정원 확인' */
     public void reserveSeat() {
         // TODO 1. 정원 확인 : 자리가 없으면 DomainRuleViolationException 을 던지고, 있으면 신청 인원을 하나 늘린다.
+        // 수강 된 인원 >= 정원
+        if (enrolledCount >= capacity) {
+            throw new DomainRuleViolationException("정원이 가득 찼습니다. (정원) : " + capacity + " 명");
+        }
     }
 
     /* 잡아 둔 자리를 돌려준다. */

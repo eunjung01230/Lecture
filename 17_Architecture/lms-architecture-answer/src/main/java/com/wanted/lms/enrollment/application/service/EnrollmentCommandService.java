@@ -28,6 +28,19 @@ public class EnrollmentCommandService implements EnrollmentCommandUseCase {
 
     @Override
     public Long apply(ApplyEnrollmentCommand command) {
+        /* comment.
+            수강을 하기 위해서는 강의의 정원을 우선적으로 확인해야 한다.
+            여기서 셍긱헤야하는 점.
+            1. 수강과 강의는 별도의 바운디드 컨텍스트이다.(다른 생먕주기)
+            - 다른 바운디드 컨텍스트끼리의 직접적인 의존은 반드시 피해야 한다.
+            - 직접적인 의존을 하는 순간 향후 서비스 규모가 커짐에 따라
+            - MSA(Micro Service Architecture)를 도입하고자 할 때 대형 사고가 발생한다.
+            2. interface를 활용해서 구현체를 숨겨 결합도를 최소화 한다.
+            - port / adapter 구조 활용
+            3. event를 활용(해서 다른 바운디드 컨텍스트 간 연동)
+            - event 발행과 event 구독 형태로 결합도 분리
+                = 이벤트 발행(Publish)과 구독(Subscribe) 방식을 활용하여 바운디드 컨텍스트 간 직접적인 의존성을 줄이고 결합도를 낮춘다.
+         */
         coursePort.reserveSeat(command.courseId());
         Enrollment enrollment = Enrollment.apply(command.courseId(), command.studentId(), clock.instant());
         return enrollmentRepository.save(enrollment).getId();
