@@ -1,0 +1,16 @@
+# 패키지 (npm install 로 다시 설치)
+node_modules/
+
+# Next.js 빌드 결과물
+.next/
+
+# 로컬 환경 변수 (비밀 값)
+.env.local
+.env.*.local
+
+# 로그
+npm-debug.log*
+
+# OS 파일
+.DS_Store
+Thumbs.db
