@@ -34,6 +34,7 @@ public class Course {
         if (enrolledCount >= capacity) {
             throw new DomainRuleViolationException("정원이 가득 찼습니다. (정원) : " + capacity + " 명");
         }
+        enrolledCount++;
     }
 
     /* 잡아 둔 자리를 돌려준다. */
