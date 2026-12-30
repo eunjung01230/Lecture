@@ -24,3 +24,100 @@ dockerfile from절에 back은 jdk front는 node
 docker run -d --name front -3000:3000 board-frontend 
 docker rm -f front  = 강제 서버 종료 
 
+mysql 이미지 생성 / 4가지 환경변수 세팅 
+docker run -d --name mysql -e MYSQL_DATABASE=app -e MYSQL_USER=app -e MYSQL_PASSWORD=class-pw -e MYSQL_ROOT_PASSWORD=class-pw mysql:8.4
+
+실행명령어 / 데이터소스를 넣엇다 등의 
+docker run --rm -e SPRING_DATASOURCE_URL=jdbc:mysql://localhost:3306/app -e SPRING_DATASOURCE_USERNAME=app -e SPRING_DATASOURCE_PASSWORD=class-pw board-backend
+
+=================================================
+PS C:\Lecture\18_Docker-AWS\01_Docker\backend> docker rm -f mysql
+mysql
+PS C:\Lecture\18_Docker-AWS\01_Docker\backend> docker network create board-net 
+e9f6826ecc3634f81b85e64075da4843447ce97b14cf238ce210530aac6fc390
+PS C:\Lecture\18_Docker-AWS\01_Docker\backend> docker network ls 
+NETWORK ID     NAME        DRIVER    SCOPE
+e9f6826ecc36   board-net   bridge    local
+4fe8ba138cae   bridge      bridge    local
+43cb7f8d9957   host        host      local
+b0d97b01b838   none        null      local
+============================================
+docker run -d --name mysql --network board-net -e MYSQL_DATABASE=app -e MYSQL_USER=app -e MYSQL_PASSWORD=class-pw -e MYSQL_ROOT_PASSWORD=class-pw mysql:8.4
+
+------------------------
+network 생성 후 
+docker run --rm --network board-net -e SPRING_DATASOURCE_URL=jdbc:mysql://mysql:3306/app -e SPRING_DATASOURCE_USERNAME=app -e SPRING_DATASOURCE_PASSWORD=class-pw board-backend
+
+-------------------------
+이미지 생성 시점에 db 데이터와 스크립트 넣는 명령어 -v = 볼륨의 약자 설정하는 것 
+docker run -d --name mysql --network board-net -e MYSQL_DATABASE=app -e MYSQL_USER=app -e MYSQL_PASSWORD=class-pw -e MYSQL_ROOT_PASSWORD=class-pw -v "${PWD}/db/schema.sql:/docker-entrypoint-initdb.d/1-schema.sql:ro" -v "${PWD}/db/data.sql:/docker-entrypoint-initdb.d/2-data.sql:ro" mysql:8.4
+
+=============================================
+로컬은 정적임 / 서버를 끄면 데이터가 초기화가 된다는 무넺가 있음 
+삭제했었던 것도 되살아남 = 볼륨이 해결법? 뭔소리지 -v mysql-data:/var/lib/mysql
+
+
+
+
+
+=====================================
+이해못한 수업들 
+PS C:\Lecture\18_Docker-AWS\01_Docker> cd backend
+PS C:\Lecture\18_Docker-AWS\01_Docker\backend> docker ps
+CONTAINER ID   IMAGE       COMMAND                   CREATED          STATUS          PORTS                 NAMES
+ccf0711ba7f3   mysql:8.4   "docker-entrypoint.s…"   20 minutes ago   Up 20 minutes   3306/tcp, 33060/tcp   mysql
+PS C:\Lecture\18_Docker-AWS\01_Docker\backend> docker rm -f mysql
+mysql
+PS C:\Lecture\18_Docker-AWS\01_Docker\backend> docker ps
+CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
+PS C:\Lecture\18_Docker-AWS\01_Docker\backend> docker run -d --name mysql --network board-net -e MYSQL_DATABASE=app -e MYSQL_USER=app -e MYSQL_PASSWORD=class-pw -e MYSQL_ROOT_PASSWORD=class-pw -v "${PWD}/db/schema.sql:/docker-entrypoint-initdb.d/1-schema.sql:ro" -v "${PWD}/db/data.sql:/docker-entrypoint-initdb.d/2-data.sql:ro" mysql:8.4
+7d487d14cb31c23d84acf09bb45d498e1a2d4240483d36a488fca36be2090fd4
+PS C:\Lecture\18_Docker-AWS\01_Docker\backend> docker ps
+CONTAINER ID   IMAGE       COMMAND                   CREATED              STATUS              PORTS                 NAMES
+7d487d14cb31   mysql:8.4   "docker-entrypoint.s…"   About a minute ago   Up About a minute   3306/tcp, 33060/tcp   mysql
+PS C:\Lecture\18_Docker-AWS\01_Docker\backend> docker exec my sql mysql
+Error response from daemon: No such container: my
+PS C:\Lecture\18_Docker-AWS\01_Docker\backend> docker exec mysql mysql -uapp -pclass-pw app -e "SELECT COUNT(*) FROM posts"
+mysql: [Warning] Using a password on the command line interface can be insecure.
+COUNT(*)
+3
+PS C:\Lecture\18_Docker-AWS\01_Docker\backend> docker ps 
+CONTAINER ID   IMAGE       COMMAND                   CREATED         STATUS         PORTS                 NAMES
+7d487d14cb31   mysql:8.4   "docker-entrypoint.s…"   3 minutes ago   Up 3 minutes   3306/tcp, 33060/tcp   mysql
+PS C:\Lecture\18_Docker-AWS\01_Docker\backend> docker exec mysql mysql -uapp -pclass-pw app -e "DELETE FROM posts WHERE id = 1"
+mysql: [Warning] Using a password on the command line interface can be insecure.
+PS C:\Lecture\18_Docker-AWS\01_Docker\backend> docker exec mysql mysql -uapp -pclass-pw app -e "SELECT COUNT(*) FROM posts"
+mysql: [Warning] Using a password on the command line interface can be insecure.
+COUNT(*)
+2
+PS C:\Lecture\18_Docker-AWS\01_Docker\backend> docker rm -f mysql
+mysql
+PS C:\Lecture\18_Docker-AWS\01_Docker\backend> docker run -d --name mysql --network board-net -e MYSQL_DATABASE=app -e MYSQL_USER=app -e MYSQL_PASSWORD=class-pw -e MYSQL_ROOT_PASSWORD=class-pw -v "${PWD}/db/schema.sql:/docker-entrypoint-initdb.d/1-schema.sql:ro" -v "${PWD}/db/data.sql:/docker-entrypoint-initdb.d/2-data.sql:ro" mysql:8.4
+e627625ea2e2436cdb46b5c5469af0688ec41ff7e5649686fe47c6c931c99680
+PS C:\Lecture\18_Docker-AWS\01_Docker\backend> docker exec mysql mysql -uapp -pclass-pw app -e "SELECT COUNT(*) FROM posts"                              
+mysql: [Warning] Using a password on the command line interface can be insecure.                                                                         
+COUNT(*)                        
+3
+PS C:\Lecture\18_Docker-AWS\01_Docker\backend> docker rm -f mysql                                                                                        
+mysql                                                                                                                                                    
+PS C:\Lecture\18_Docker-AWS\01_Docker\backend> docker run -d --name mysql --network board-net -e MYSQL_DATABASE=app -e MYSQL_USER=app -e MYSQL_PASSWORD=class-pw -e MYSQL_ROOT_PASSWORD=class-pw -v mysql-data:/var/lib/mysql -v "${PWD}/db/schema.sql:/docker-entrypoint-initdb.d/1-schema.sql:ro" -v "${PWD}/db/data.sql:/docker-entrypoint-initdb.d/2-data.sql:ro" mysql:8.4
+cf71dbd84be6cb83c2a27d6bce150de7a507ebc1234ebd99f4a9b14213c47a0e
+PS C:\Lecture\18_Docker-AWS\01_Docker\backend> docker exec mysql mysql -uapp -pclass-pw app -e "SELECT COUNT(*) FROM posts"                              
+mysql: [Warning] Using a password on the command line interface can be insecure.                                                                         
+COUNT(*)                                                     
+3
+PS C:\Lecture\18_Docker-AWS\01_Docker\backend> docker exec mysql mysql -uapp -pclass-pw app -e "DELETE FROM posts WHERE id = 1"                          
+mysql: [Warning] Using a password on the command line interface can be insecure.                                                                         
+PS C:\Lecture\18_Docker-AWS\01_Docker\backend> docker exec mysql mysql -uapp -pclass-pw app -e "SELECT COUNT(*) FROM posts"    
+mysql: [Warning] Using a password on the command line interface can be insecure.
+COUNT(*)
+2
+PS C:\Lecture\18_Docker-AWS\01_Docker\backend> docker rm -f mysql                                                                                        
+mysql                                                                                                                                                    
+PS C:\Lecture\18_Docker-AWS\01_Docker\backend> docker run -d --name mysql --network board-net -e MYSQL_DATABASE=app -e MYSQL_USER=app -e MYSQL_PASSWORD=class-pw -e MYSQL_ROOT_PASSWORD=class-pw -v mysql-data:/var/lib/mysql -v "${PWD}/db/schema.sql:/docker-entrypoint-initdb.d/1-schema.sql:ro" -v "${PWD}/db/data.sql:/docker-entrypoint-initdb.d/2-data.sql:ro" mysql:8.4
+2cd576c55c2edd279591a66db12eed64e04ce9bf9d9b9c816568cfc119fd6a23
+PS C:\Lecture\18_Docker-AWS\01_Docker\backend> docker exec mysql mysql -uapp -pclass-pw app -e "SELECT COUNT(*) FROM posts"                              
+mysql: [Warning] Using a password on the command line interface can be insecure.                                                                         
+COUNT(*)                                                     
+2
+PS C:\Lecture\18_Docker-AWS\01_Docker\backend> 
