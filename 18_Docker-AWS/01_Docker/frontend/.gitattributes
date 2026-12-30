@@ -1,0 +1,2 @@
+# 리눅스에서 실행하는 파일은 Windows에서도 줄바꿈을 LF로 유지
+*.sh text eol=lf

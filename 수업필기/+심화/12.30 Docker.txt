@@ -1,0 +1,26 @@
+Docker은 개발 서버가 아닌 인프라, 운영 서버임 
+
+운영체제 위에 있음, 리눅스라는 가상서버를 사용하기 때문에 사용자의 운영체제가 무엇인지 몰라도 똑같이 동작함
+
+어떤 운영체제, 어떤 환경이던 같은 실행을 보장하는 것이 가장 중요함 (어플리케이션을 패키징하고 격리하는 기술)
+
+맥 위에 도커가 있고 도커에 있는 컨테이너가 돌악마? 
+
+docker run -d --name web -p 8000:80 nginx:alpine
+= nginx:alpine 이미지를 8000:80 포트에서 web이라는 이름으로 실행 
+
+식별자 = ID, NAMES(이미지를 run 할때 설정한 이름) 
+
+docker images 
+
+docker run --rm board-backend 
+
+dockerfile from절에 back은 jdk front는 node 
+
+이미지 빌드 시 제외할 파일들을 작성하는 파일 -> 이미지 빌드 최적화에 도움된다. = .dockerignore
+
+동적임포트 빌드최적화 신경쓰기 
+
+docker run -d --name front -3000:3000 board-frontend 
+docker rm -f front  = 강제 서버 종료 
+
